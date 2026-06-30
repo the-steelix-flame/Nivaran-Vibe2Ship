@@ -1,0 +1,177 @@
+<section>
+  <h1>Google AI Studio Completion Prompt for Nivaran</h1>
+
+  <p>
+    You are Google AI Studio Build Mode working on the existing Nivaran project.
+    Nivaran is a Vibe2Ship Community Hero app. Keep the current UI, API behavior,
+    judge demo mode, Gemini features, and civic workflow intact while completing
+    the Google setup and deployment requirements.
+  </p>
+
+  <h2>Primary Goal</h2>
+  <p>
+    Complete the production Google stack for this app using Google AI Studio,
+    Gemini, Firebase Authentication, Cloud Firestore, Firebase Storage, and
+    Cloud Run or the most appropriate Google AI Studio publishing path.
+  </p>
+
+  <h2>Do Not Remove These Existing Features</h2>
+  <ul>
+    <li>Citizen and authority role-based experience.</li>
+    <li>Judge demo mode on the login screen: Citizen demo and Authority demo.</li>
+    <li>The <code>/api/demo/load</code> scenario with demo users and 3 civic issues.</li>
+    <li>AI Civic Operations Plan in the issue detail view.</li>
+    <li>Google Technology Proof section in the authenticated app.</li>
+    <li>Image/video issue reporting with camera capture and upload support.</li>
+    <li>Map-click and browser GPS location confirmation.</li>
+    <li>EXIF GPS verification for uploaded JPEG files.</li>
+    <li>50m duplicate clustering and clustered evidence gallery.</li>
+    <li>Community upvotes, karma, profile, rewards, and leaderboard behavior.</li>
+    <li>Authority dispatch queue, status updates, Open311 export, and resolution flow.</li>
+    <li>Gemini route advice, community summary, authority briefing, impact insights, and before-after resolution verification.</li>
+    <li>Impact dashboard with issue distribution, hotspots, predictive forecasts, and citizen missions.</li>
+  </ul>
+
+  <h2>Secrets and Environment Variables</h2>
+  <p>Add these through the AI Studio secrets/environment configuration:</p>
+  <ul>
+    <li><code>GEMINI_API_KEY</code>: required for server-side Gemini API calls.</li>
+    <li><code>AUTH_SECRET</code>: use a long random value if any custom token compatibility remains.</li>
+    <li><code>AUTHORITY_INVITE_CODE</code>: optional, but recommended for restricting authority signup.</li>
+    <li><code>DISABLE_DEMO_MODE</code>: optional. Keep unset during judging. Set to <code>true</code> only after the hackathon if demo mode should be disabled.</li>
+  </ul>
+
+  <h2>Firebase Authentication</h2>
+  <ul>
+    <li>Enable Firebase Authentication for the web app.</li>
+    <li>Enable email/password authentication at minimum.</li>
+    <li>Preserve the two roles: <code>citizen</code> and <code>authority</code>.</li>
+    <li>Keep authority signup protected by <code>AUTHORITY_INVITE_CODE</code> if configured.</li>
+    <li>Store role and public profile metadata in Firestore user documents.</li>
+    <li>Do not expose admin credentials or secrets in frontend code.</li>
+  </ul>
+
+  <h2>Cloud Firestore Migration</h2>
+  <p>
+    Replace local JSON-file persistence in <code>server.ts</code> with Firestore-backed
+    data storage. Preserve the current data model and API behavior as closely as possible.
+  </p>
+  <p>Create or migrate to these collections:</p>
+  <ul>
+    <li><code>users</code>: public user profile, role, karma, reportCount, verificationCount, redeemedKarma, createdAt.</li>
+    <li><code>issues</code>: all issue fields from <code>src/types.ts</code>, including status, severity, urgencyScore, location, timeline, agenticTrace, Open311 fields, and authorityBrief.</li>
+    <li><code>issues/{issueId}/evidence</code> or embedded <code>evidenceGallery</code>: media metadata, uploader, source, location source, EXIF status, distance from primary issue.</li>
+    <li><code>issues/{issueId}/comments</code> or embedded <code>comments</code>: public citizen and authority comments.</li>
+    <li><code>rewardRedemptions</code>: reward requests, status, user, cost, and timestamps.</li>
+    <li><code>demoMetadata</code> if needed to make judge demo mode idempotent.</li>
+  </ul>
+
+  <h2>Firebase Storage</h2>
+  <ul>
+    <li>Move uploaded image/video evidence out of long base64 JSON documents where practical.</li>
+    <li>Store evidence media in Firebase Storage.</li>
+    <li>Store only media URLs, MIME type, metadata, uploader ID, and trust information in Firestore.</li>
+    <li>Keep support for before and after resolution images.</li>
+    <li>Keep existing previews working for images and videos.</li>
+  </ul>
+
+  <h2>Firestore Security Rules</h2>
+  <p>Create and verify rules that enforce:</p>
+  <ul>
+    <li>Signed-in users can read public issue, comment, leaderboard, and metrics data needed by the app.</li>
+    <li>Citizens can create new reports for themselves.</li>
+    <li>Citizens can upvote a report only once and cannot upvote their own report.</li>
+    <li>Citizens can add comments but cannot modify authority-only fields.</li>
+    <li>Users can update their own safe profile fields and reward requests.</li>
+    <li>Authority users can update issue status, routing, resolution fields, and official comments.</li>
+    <li>Only authority users can approve, fulfill, or reject reward redemptions.</li>
+    <li>Demo mode can create or refresh only demo-prefixed records and must not delete non-demo production data.</li>
+  </ul>
+
+  <h2>Gemini Integration</h2>
+  <ul>
+    <li>Keep all Gemini calls server-side or otherwise protected so <code>GEMINI_API_KEY</code> is never exposed to the browser.</li>
+    <li>Keep structured JSON response schemas for all Gemini outputs.</li>
+    <li>Keep these Gemini-powered agents:
+      <ul>
+        <li>Evidence Intake Agent</li>
+        <li>Route Advice Agent</li>
+        <li>Community Summary Agent</li>
+        <li>Authority Dispatch Agent</li>
+        <li>Impact Insight Agent</li>
+        <li>Resolution Verification Agent</li>
+      </ul>
+    </li>
+    <li>Preserve <code>agenticTrace</code> fields: intakeChecks, mergeDecision, evidenceConfidence, civicRiskScore, recommendedNextActions, residentSafetyMessage, fieldCrewInstruction, escalationPath, duplicateRisk.</li>
+  </ul>
+
+  <h2>Deployment</h2>
+  <ul>
+    <li>Deploy the app through Google AI Studio using Cloud Run or the Google-recommended publishing flow for this full-stack web app.</li>
+    <li>Ensure the deployed URL is public and remains accessible for evaluation.</li>
+    <li>Configure the service so <code>npm run build</code> and <code>npm start</code> work in production.</li>
+    <li>Make sure <code>dist/server.cjs</code> serves the production frontend and API correctly.</li>
+    <li>Set all secrets in the deployment environment.</li>
+    <li>Verify camera, geolocation, and upload permissions in the deployed app.</li>
+  </ul>
+
+  <h2>Health and Readiness</h2>
+  <p>Update <code>/api/health</code> to report non-sensitive readiness flags:</p>
+  <ul>
+    <li>Gemini key configured.</li>
+    <li>Firebase Auth connected.</li>
+    <li>Firestore connected.</li>
+    <li>Firebase Storage connected.</li>
+    <li>Static build available.</li>
+    <li>Demo mode enabled or disabled.</li>
+    <li>Runtime mode.</li>
+  </ul>
+
+  <h2>Judge Demo Mode</h2>
+  <ul>
+    <li>Keep the login-screen demo buttons.</li>
+    <li>Keep these manual demo credentials:
+      <ul>
+        <li><code>citizen@demo.nivaran.local / Demo@12345</code></li>
+        <li><code>authority@demo.nivaran.local / Demo@12345</code></li>
+      </ul>
+    </li>
+    <li>Demo mode should load:
+      <ul>
+        <li>a critical pothole cluster with at least 2 evidence items within 50m</li>
+        <li>a verified garbage issue</li>
+        <li>a resolved water-leak issue with before-after evidence</li>
+        <li>karma, comments, timelines, authority guidance, Open311 data, and impact dashboard data</li>
+      </ul>
+    </li>
+  </ul>
+
+  <h2>Testing and Verification</h2>
+  <p>After implementation, run and fix all issues from:</p>
+  <ul>
+    <li><code>npm run lint</code></li>
+    <li><code>npm test</code></li>
+    <li><code>npm run build</code></li>
+  </ul>
+  <p>Also manually verify:</p>
+  <ul>
+    <li>Citizen demo loads and shows the prepared report data.</li>
+    <li>Authority demo loads and shows the dispatch queue.</li>
+    <li>AI Civic Operations Plan is visible on issue detail.</li>
+    <li>Open311 export works.</li>
+    <li>Gemini Evidence Check works with a real uploaded image.</li>
+    <li>Gemini authority briefing works.</li>
+    <li>Gemini resolution verification works with before-after images.</li>
+    <li>Data persists after browser refresh and redeploy.</li>
+  </ul>
+
+  <h2>Final Deliverables</h2>
+  <ul>
+    <li>A deployed public application URL.</li>
+    <li>A Firebase-backed production app with persistent auth, data, and media.</li>
+    <li>A working judge demo scenario.</li>
+    <li>No exposed secrets.</li>
+    <li>Passing lint, test, and build commands.</li>
+    <li>Updated README if deployment-specific commands or URLs change.</li>
+  </ul>
+</section>

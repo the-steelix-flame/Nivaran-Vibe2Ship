@@ -1,0 +1,6 @@
+{
+  "name": "Nivaran",
+  "description": "A real-login hyperlocal civic issue command center that uses Gemini API, OpenStreetMap, karma incentives, Open311 export, route advice, authority briefings, and civic impact summaries to report, verify, route, and resolve community problems.",
+  "requestFramePermissions": ["camera", "geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
